@@ -21,3 +21,5 @@ To update from an earlier version: open the new zip, open the `UP-Wallet-Extensi
 Built from Cross_Chain `{{PAGE}}` and this repository at `{{COMMIT}}`.
 
 SHA-256 of the zip (`up-wallet-extension-{{TAG}}.zip` and `up-wallet-extension.zip` are the same file): `{{SHA256}}`. Check it before installing: `certutil -hashfile up-wallet-extension-{{TAG}}.zip SHA256` on Windows, `shasum -a 256 up-wallet-extension-{{TAG}}.zip` on Mac and Linux.
+
+SHA-256 of the signing window's plan, `ext/sign-plan.js` (the source file, the same as the Android app's `app/sign-plan.js`): `{{SIGNPLAN}}`.

@@ -94,6 +94,7 @@ jobs:
           ZIP="out/up-wallet-extension-$TAG.zip"
           (cd out && sha256sum -c "up-wallet-extension-$TAG.zip.sha256")
           SHA=$(cut -d' ' -f1 "$ZIP.sha256")
+          PLAN=$(sha256sum ext/sign-plan.js | cut -d' ' -f1)
           gh release upload "$TAG" "$ZIP" --clobber
           # The same file under a fixed name: .../releases/latest/download/up-wallet-extension.zip never changes.
           cp "$ZIP" "$RUNNER_TEMP/up-wallet-extension.zip"
@@ -103,5 +104,6 @@ jobs:
               -e "s/{{VERSION}}/$(node -p "require('./package.json').version")/g" \
               -e "s/{{PAGE}}/$(node -p "require('./UPSTREAM.json').commit.slice(0, 7)")/g" \
               -e "s/{{COMMIT}}/$(git rev-parse --short HEAD)/g" \
-              -e "s/{{SHA256}}/$SHA/g" RELEASE_NOTES.md > "$RUNNER_TEMP/notes.md"
+              -e "s/{{SHA256}}/$SHA/g" \
+              -e "s/{{SIGNPLAN}}/$PLAN/g" RELEASE_NOTES.md > "$RUNNER_TEMP/notes.md"
           gh release edit "$TAG" --notes-file "$RUNNER_TEMP/notes.md"

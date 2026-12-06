@@ -206,6 +206,12 @@ come one at a time, in order), a site's page closed with its request open (the w
 for it is refused), a request approved after 40 seconds (the site still gets the signature). `test/sign-plan.js`
 checks the signing window's plan on its own (41 cases). The CI runs both on every push.
 
+**The signing window's plan is one file shared with the Android app** (`ext/sign-plan.js`, the app's
+`app/sign-plan.js`): the app's CI fetches this repository's copy at the commit pinned in its `UPSTREAM.json`
+and fails when the two differ, and each release's notes give the file's SHA-256. The hash covers the source
+file; what runs is a bundle of it with ethers (esbuild), so checking the zip and the APK themselves needs a
+reproducible build, a later step.
+
 ## Security review
 
 Reviewed in the external AI-assisted review of the whole project of 2026-10-29 (Cross_Chain's
