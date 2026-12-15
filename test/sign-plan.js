@@ -122,6 +122,15 @@ p = plan(opOf(exec(UP, up.encodeFunctionData("execute", [0, USDC, 0, erc20.encod
 ck("LSP20: execute of the UP called on the UP is decoded", text(p).includes(`Allows ${SPENDER} to spend UNLIMITED`), text(p));
 p = plan(opOf(exec(UP, lsp0.encodeFunctionData("setData", [ethers.id("SomeKey"), "0x01"]))), key.address, "en");
 ck("LSP20: setData of another key: shown, not red", p.danger.length === 0 && /Writes 1 data key/.test(text(p)), text(p));
+// lukso-network/docs#1399: an extension or the Universal Receiver Delegate acts as the UP
+p = plan(txOf(lsp0.encodeFunctionData("setData", ["0xcee78b4094da860110960000150b7a02" + "00".repeat(16), "0x" + "77".repeat(20)])), key.address, "en");
+ck("LSP17: writing an extension key is a red alert", p.danger.some((w) => /EXTENSIONS/.test(w)), text(p));
+p = plan(txOf(lsp0.encodeFunctionData("setData", ["0x0cfc51aec37c55a4d0b1a65c6255c4bf2fbdf6277f3cc0730c45b828b6db8b47", "0x" + "77".repeat(20)])), key.address, "en");
+ck("LSP1: writing the Universal Receiver Delegate is a red alert", p.danger.some((w) => /Universal Receiver Delegate/.test(w)), text(p));
+p = plan(txOf(lsp0.encodeFunctionData("setData", ["0x0cfc51aec37c55a4d0b10000" + "ab".repeat(20), "0x" + "77".repeat(20)])), key.address, "en");
+ck("LSP1: writing a typed Universal Receiver Delegate is a red alert", p.danger.some((w) => /Universal Receiver Delegate/.test(w)), text(p));
+p = plan(txOf(lsp0.encodeFunctionData("setData", ["0x7c8c3416d6cda87cd42c71ea1843df28ac4850354f988d55ee2eaa47b6dc05cd", "0x" + "00".repeat(15) + "02"])), key.address, "en");
+ck("LSP12: writing the issued assets through the Key Manager: shown, not red", p.danger.length === 0 && /Writes 1 data key/.test(text(p)), text(p));
 // ---- review of 2026-11-24: R3 (network from the chain id, payer from the operation, own requests) and R8
 const PMX = ethers.getAddress("0xbea7ea6562cea4da9050bcd81e21ca569440d21e");
 const withPm = (callData) => ({ ...opOf(callData), op: { ...op, callData, paymasterAndData: PMX.toLowerCase() + "00".repeat(77) } });

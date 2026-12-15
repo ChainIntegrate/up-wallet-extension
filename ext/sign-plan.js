@@ -162,6 +162,9 @@ const LSP0_IFACE = new ethers.Interface([
 ]);
 // LSP6 data keys: AddressPermissions[] (the controllers' list) and AddressPermissions:* (permissions, allowed calls, ...).
 const PERMISSION_KEY = (k) => { const x = String(k).toLowerCase(); return x.startsWith("0x4b80742de2bf") || x === "0xdf30dba06db6a30e65354d9a64c609861f089545ca58c6b4dbe31a5f338cb0e3"; };
+// LSP17Extension:<selector> and the LSP1 Universal Receiver Delegate (its key and LSP1UniversalReceiverDelegate:<typeId>):
+// the address written there is called by the UP as msg.sender, so it acts as the UP (lukso-network/docs#1399).
+const EXTENSION_KEY = (k) => { const x = String(k).toLowerCase(); return x.startsWith("0xcee78b4094da860110960000") || x.startsWith("0x0cfc51aec37c55a4d0b10000") || x === "0x0cfc51aec37c55a4d0b1a65c6255c4bf2fbdf6277f3cc0730c45b828b6db8b47"; };
 const isUp = (a) => UPADDR !== null && typeof a === "string" && ethers.isAddress(a) && ethers.getAddress(a) === UPADDR;
 // → rows for a call of the UP to itself (LSP20: a call to the UP's address runs on the UP), or null.
 function selfCall(to, data, cur, warnings, prefix) {
@@ -176,6 +179,7 @@ function lsp0(data, prefix) {
   if (!d) return null;
   if (d.name === "setData" || d.name === "setDataBatch") {
     const keys = d.name === "setData" ? [d.args[0]] : [...d.args[0]];
+    if (keys.some(EXTENSION_KEY)) DANGER.push(L("Cambia le ESTENSIONI della UP o il suo Universal Receiver Delegate: l'indirizzo registrato agisce come la UP e può muoverne token e NFT. Firma solo se sei tu a volerlo, da questo wallet.", "Changes the UP's EXTENSIONS or its Universal Receiver Delegate: the address registered acts as the UP and can move its tokens and NFTs. Sign only if you are doing this yourself, from this wallet."));
     if (keys.some(PERMISSION_KEY)) DANGER.push(L("Cambia i CONTROLLER della UP o i loro permessi: chi riceve un permesso può muovere i fondi della UP. Firma solo se sei tu a volerlo, da questo wallet.", "Changes the UP's CONTROLLERS or their permissions: whoever gets a permission can move the UP's funds. Sign only if you are doing this yourself, from this wallet."));
     return [[prefix + L("Cosa fa", "What it does"), L(`Scrive ${keys.length} dato/i della UP (${d.name})`, `Writes ${keys.length} data key(s) of the UP (${d.name})`)], [prefix + L("Chiavi", "Keys"), keys.join("\n")]];
   }
